@@ -1,0 +1,113 @@
+/* Fondo general */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: #e2e8f0;
+}
+
+/* Página centrada */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* Card elegante */
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(2, 6, 23, 0.9);
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 0 40px rgba(37, 99, 235, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+/* Header */
+.auth-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-logo {
+  font-size: 30px;
+  color: #3b82f6;
+}
+
+.auth-title {
+  font-size: 22px;
+  margin: 10px 0;
+  color: #3b82f6;
+}
+
+.auth-subtitle {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* Form */
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-label {
+  font-size: 13px;
+  margin-bottom: 5px;
+  display: block;
+  color: #94a3b8;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #1e293b;
+  color: white;
+  outline: none;
+  transition: 0.2s;
+}
+
+.form-input:focus {
+  border: 1px solid #3b82f6;
+}
+
+/* Botón */
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+}
+
+/* Error */
+.error-message {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  padding: 10px;
+  border-radius: 8px;
+  color: #f87171;
+  font-size: 13px;
+}
+
+/* Link */
+.link {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

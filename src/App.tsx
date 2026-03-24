@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Register from "./pages/register-page";
+import Login from "./pages/login-page";
 import { AuthProvider } from "./context/AuthContext";
 
 const App = () => {
@@ -9,11 +10,15 @@ const App = () => {
       <BrowserRouter>
         <Routes>
 
-          {/* Ruta principal */}
+          {/* 🔁 Ruta principal → manda a register */}
           <Route path="/" element={<Navigate to="/register" />} />
 
-          {/* Ruta register */}
+          {/* 🔓 Rutas públicas */}
           <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* 🔁 Ruta fallback */}
+          <Route path="*" element={<Navigate to="/register" />} />
 
         </Routes>
       </BrowserRouter>

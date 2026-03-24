@@ -161,7 +161,7 @@ const Register = () => {
         <p style={{ textAlign: "center", marginTop: "20px", fontSize: "13px", color: "var(--text-secondary)" }}>
           ¿Ya tenés cuenta?{" "}
           <Link to="/login" className="link">
-            Iniciá sesión
+          Iniciá sesión
           </Link>
         </p>
       </div>

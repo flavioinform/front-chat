@@ -26,21 +26,32 @@ import { BrowserRouter, Routes, Route} from "react-router";
 import Register from "./pages/register-page";
 
 import { AuthProvider }  from "./context/AuthContext";
+import Login from "./pages/login-page";
+import { ChatPage } from "./pages/ChatPage";
 
 
 const App = () => {
   return (
+
+    
     /**
      * AuthProvider envuelve TODA la app para que el contexto de auth
      * esté disponible en cualquier componente del árbol
      */
     <AuthProvider>
       <BrowserRouter>
+                <h1>Hola</h1>
+
         <Routes>
           {/* ======= RUTAS PÚBLICAS ======= */}
           {/* Cualquier usuario (autenticado o no) puede acceder a estas rutas */}
-          {/* <Route path="/login"    element={<Login />} /> */}
+          <Route path="/login"    element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/chat" element={<ChatPage />} />
+
+
+
+
 
 
         </Routes>

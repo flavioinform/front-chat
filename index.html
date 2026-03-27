@@ -8,6 +8,9 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<script>
+  if (global === undefined) {
+    var global = window;
+  }
+</script>  </body>
 </html>

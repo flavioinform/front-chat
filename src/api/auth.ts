@@ -19,7 +19,7 @@ export interface RegisterPayload {
 }
 
 export const login = async (payload: LoginPayload): Promise<LoginResponse> => {
-  const response = await apiClient.post<LoginResponse>("/login", payload);
+  const response = await apiClient.post<LoginResponse>("/users/login", payload);
   return response.data;
 };
 

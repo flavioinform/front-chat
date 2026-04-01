@@ -1,169 +1,140 @@
-/**
- * Register.tsx
- * Página de registro de nuevos usuarios.
- * Formulario: username, email, password, admin (toggle).
- * Llama al endpoint POST /sistema/users/register (público, sin autenticación).
- * Al registrarse exitosamente, redirige al login.
- */
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { register as registerApi } from "../api/auth";
+import logo from "../assets/logo.png";
 
 const Register = () => {
-  // ---- Estado del formulario ----
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [admin, setAdmin] = useState(false); // Toggle de rol administrador
+  const [admin, setAdmin] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false); // Estado de éxito
+  const [success, setSuccess] = useState(false);
 
   const navigate = useNavigate();
 
-  /**
-   * handleSubmit — Envía los datos de registro al backend.
-   */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      // Llamar al endpoint de registro con los datos del formulario
       await registerApi({ username, email, password, admin });
-
-      setSuccess(true); // Mostrar mensaje de éxito
-
-      // Redirigir al login después de 1.5 segundos
+      setSuccess(true);
       setTimeout(() => navigate("/login"), 1500);
     } catch {
-      setError("No se pudo completar el registro. El usuario puede ya existir.");
+      setError("No se pudo completar el registro.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        {/* Encabezado */}
-        <div className="auth-header">
-          <span className="auth-logo">⬡</span>
-          <h1 className="auth-title">Registrar Cliente</h1>
-          <p className="auth-subtitle">Crear un nuevo acceso exclusivo para CompiladOS</p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-150 to-blue-800 flex items-center justify-center px-4">
+      
+      <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
+
+        {/* Header */}
+        <div className="flex flex-col items-center mb-6">
+          <img src={logo} alt="logo" className="w-16 h-16 mb-3" />
+          <h1 className="text-2xl font-bold text-blue-700">Registrar Usuario</h1>
         </div>
 
-        {/* Mensaje de éxito (solo visible tras registro exitoso) */}
+        {/* SUCCESS */}
         {success ? (
-          <div style={{
-            textAlign: "center",
-            padding: "20px",
-            color: "var(--text-secondary)",
-            background: "rgba(58,138,90,0.1)",
-            border: "1px solid rgba(58,138,90,0.3)",
-            borderRadius: "var(--radius-md)",
-          }}>
-            ✓ Cuenta creada. Redirigiendo al login...
+          <div className="bg-green-100 text-green-700 text-center p-4 rounded-lg border border-green-300">
+            ✓ Cuenta creada correctamente <br />
+            Redirigiendo al login...
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
-            {/* Campo: Username */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="reg-username">
+          <form onSubmit={handleSubmit} className="space-y-4">
+
+            {/* Username */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
                 Usuario
               </label>
               <input
-                id="reg-username"
                 type="text"
-                className="form-input"
-                placeholder="Elegí un nombre de usuario"
+                placeholder="Elegí un usuario"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                className="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 required
-                autoFocus
-                autoComplete="username"
               />
             </div>
 
-            {/* Campo: Email */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="reg-email">
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
                 Email
               </label>
               <input
-                id="reg-email"
                 type="email"
-                className="form-input"
                 placeholder="tu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 required
-                autoComplete="email"
               />
             </div>
 
-            {/* Campo: Password */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="reg-password">
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
                 Contraseña
               </label>
               <input
-                id="reg-password"
                 type="password"
-                className="form-input"
                 placeholder="Mínimo 6 caracteres"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                className="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 required
                 minLength={6}
-                autoComplete="new-password"
               />
             </div>
 
-            {/* Toggle: Rol Administrador */}
-            {/* <div className="form-group">
-              <label className="form-label">Rol</label>
-              <label className="form-checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={admin}
-                  onChange={(e) => setAdmin(e.target.checked)}
-                />
-                <span>Registrar como Administrador</span>
-              </label>
+            {/* Toggle Admin (opcional activarlo) */}
+            {/* <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={admin}
+                onChange={(e) => setAdmin(e.target.checked)}
+                className="w-4 h-4 text-blue-600"
+              />
+              <span className="text-sm text-gray-600">
+                Registrar como administrador
+              </span>
             </div> */}
 
-            {/* Mensaje de error */}
-            {error && <div className="error-message">{error}</div>}
+            {/* Error */}
+            {error && (
+              <div className="bg-red-100 text-red-600 text-sm p-2 rounded">
+                {error}
+              </div>
+            )}
 
-            {/* Botón de enviar */}
+            {/* Button */}
             <button
               type="submit"
-              className="btn-primary"
               disabled={loading}
-              style={{ marginTop: "8px" }}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold transition duration-200 flex items-center justify-center"
             >
-              {loading ? (
-                <>
-                  <span className="spinner" style={{ borderColor: "rgba(0,0,0,0.2)", borderTopColor: "#030303" }} />
-                  Registrando...
-                </>
-              ) : (
-                "Crear Cuenta"
-              )}
+              {loading ? "Registrando..." : "Crear Cuenta"}
             </button>
           </form>
         )}
 
-        {/* Link hacia login */}
-        <p style={{ textAlign: "center", marginTop: "20px", fontSize: "13px", color: "var(--text-secondary)" }}>
+        {/* Login link */}
+        <p className="text-center text-sm text-gray-500 mt-6">
           ¿Ya tenés cuenta?{" "}
-          <Link to="/login" className="link">
+          <Link to="/login" className="text-blue-600 hover:underline">
             Iniciá sesión
           </Link>
         </p>
+
       </div>
     </div>
   );

@@ -30,7 +30,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-150 to-blue-700 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-950 flex items-center justify-center px-4">
       
       <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
 
@@ -46,7 +46,7 @@ const Login = () => {
           {/* Username */}
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Usuario
+              Nombre de Usuario 
             </label>
             <input
               type="text"
@@ -67,6 +67,7 @@ const Login = () => {
               type="password"
               placeholder="Tu contraseña"
               value={password}
+              
               onChange={(e) => setPassword(e.target.value)}
               className="w-full mt-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
               required

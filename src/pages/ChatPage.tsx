@@ -1,113 +1,152 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { createStompClient } from '../api/websocket';
-import { useAuth } from '../context/AuthContext';
+import React, { useEffect, useRef, useState } from "react"
+import { createStompClient } from "../api/websocket"
+import { useAuth } from "../context/AuthContext"
+
+import { ChatHeader } from "../components/ChatHeader"
+import { RoomSelector } from "../components/RoomSelector"
+import { RoomHistory } from "../components/RoomHistory"
+import { MessageList } from "../components/MessageList"
+import { MessageInput } from "../components/MessageInput"
+import ButtonOut from "@/components/ButtonOut"
 
 export const ChatPage = () => {
-  // Corregimos: Usamos 'username' directamente si viene de tu AuthContext
-  const { username } = useAuth(); 
-  const [messages, setMessages] = useState<any[]>([]);
-  const [inputValue, setInputValue] = useState('');
-  const [stompClient, setStompClient] = useState<any>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const { username: rawUsername } = useAuth()
+  const username = rawUsername ?? "anon"
 
-useEffect(() => {
-  const client = createStompClient((newMessage) => {
-    // Esta función del helper ya no es necesaria si te suscribes aquí abajo
-    setMessages((prev) => [...prev, newMessage]);
-  });
+  const clientRef = useRef<any>(null)
+  const subscriptionRef = useRef<any>(null)
 
-  client.onConnect = () => {
-    console.log("¡Conectado! Escuchando en /topic/public");
+  const [messages, setMessages] = useState<any[]>([])
+  const [inputValue, setInputValue] = useState("")
+  const [chatId, setChatId] = useState("general")
+  const [roomInput, setRoomInput] = useState("")
+  const [roomHistory, setRoomHistory] = useState<string[]>(["general"])
 
-    // 1. SUSCRIPCIÓN (Lo que faltaba)
-    // Nos suscribimos al destino que definiste en el @SendTo del Backend
-    client.subscribe('/topic/public', (payload) => {
-      const messageFromServer = JSON.parse(payload.body);
-      
-      // Añadimos el mensaje a la lista para que se vea en pantalla
-      setMessages((prev) => [...prev, messageFromServer]);
-    });
-
-    // 2. AVISAR QUE NOS UNIMOS
-    client.publish({
-      destination: '/app/addUser',
-      body: JSON.stringify({
-        sender: username || 'WebUser',
-        type: 'JOIN'
-      }),
-    });
-  };
-
-  client.activate();
-  setStompClient(client);
-
-  return () => {
-    if (client) client.deactivate();
-  };
-}, [username]);
-
+  // 📜 CARGAR HISTORIAL al cambiar de sala
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    if (!chatId) return
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Validamos que el cliente esté conectado y haya texto
-    if (stompClient && stompClient.connected && inputValue.trim()) {
-      stompClient.publish({
-        destination: '/app/sendMessage',
-        body: JSON.stringify({
-          sender: username || 'WebUser',
-          content: inputValue,
-          type: 'CHAT'
-        }),
-      });
-      setInputValue('');
+    fetch(`http://localhost:8080/api/messages/${chatId}`)
+      .then(res => res.json())
+      .then((data) => setMessages(data))
+      .catch(err => console.error("Error cargando historial:", err))
+
+  }, [chatId])
+
+  // 🔥 CONEXIÓN WEBSOCKET
+  useEffect(() => {
+    const client = createStompClient()
+    clientRef.current = client
+
+    client.onConnect = () => {
+      console.log("✅ Conectado a:", chatId)
+
+      if (subscriptionRef.current) {
+        subscriptionRef.current.unsubscribe()
+      }
+
+      subscriptionRef.current = client.subscribe(
+        `/topic/chat/${chatId}`,
+        (payload: any) => {
+          const message = JSON.parse(payload.body)
+          setMessages((prev) => [...prev, message])
+        }
+      )
+
+      client.publish({
+        destination: "/app/chat.addUser",
+        body: JSON.stringify({ sender: username, chatId, type: "JOIN" }),
+      })
     }
-  };
+
+    client.activate()
+
+    return () => {
+      subscriptionRef.current?.unsubscribe()
+      client.deactivate()
+    }
+  }, [chatId])
+
+  // 📤 ENVIAR MENSAJE
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!inputValue.trim() || !clientRef.current?.connected) return
+
+    clientRef.current.publish({
+      destination: "/app/chat.sendMessage",
+      body: JSON.stringify({
+        sender: username,
+        content: inputValue,
+        chatId,
+        type: "CHAT",
+      }),
+    })
+
+    setInputValue("")
+  }
+
+  // 🔄 CAMBIAR SALA
+  const switchRoom = (newRoom: string) => {
+    if (newRoom === chatId) return
+    setMessages([])
+    setChatId(newRoom)
+  }
+
+  const handleJoinRoom = () => {
+    if (!roomInput.trim()) return
+    const newRoom = roomInput.trim()
+
+    setRoomHistory((prev) =>
+      prev.includes(newRoom) ? prev : [...prev, newRoom]
+    )
+
+    switchRoom(newRoom)
+    setRoomInput("")
+  }
+
+  const handleSelectRoom = (room: string) => {
+    switchRoom(room)
+  }
+
+  const handleRemoveRoom = (room: string) => {
+    setRoomHistory((prev) => prev.filter((r) => r !== room))
+  }
 
   return (
-    <div className="chat-container" style={{ padding: '20px', maxWidth: '600px', margin: '0 auto', fontFamily: 'Arial' }}>
-      <h2 style={{ color: 'blue' }}>Chat en Vivo: {username}</h2>
-      
-      <div className="messages-log" style={{ height: '400px', overflowY: 'auto', border: '1px solid #ddd', borderRadius: '10px', marginBottom: '10px', padding: '15px', backgroundColor: '#f9f9f9' }}>
-        {messages.map((msg, index) => (
-          <div key={index} style={{ marginBottom: '12px', textAlign: msg.type === 'JOIN' || msg.type === 'LEAVE' ? 'center' : 'left' }}>
-            {msg.type === 'JOIN' || msg.type === 'LEAVE' ? (
-              <span style={{ color: '#888', fontSize: '0.85em', fontStyle: 'italic' }}>
-                {msg.sender} {msg.type === 'JOIN' ? 'se unió' : 'salió'} del chat
-              </span>
-            ) : (
-              <div style={{ 
-                display: 'inline-block', 
-                padding: '8px 12px', 
-                borderRadius: '15px', 
-                backgroundColor: msg.sender === username ? '#fff3e0' : '#e3f2fd',
-                border: msg.sender === username ? '1px solid orange' : '1px solid #2196f3'
-              }}>
-                <strong style={{ color: msg.sender === username ? 'orange' : '#2196f3', display: 'block', fontSize: '0.8em' }}>
-                  {msg.sender}
-                </strong>
-                <span>{msg.content}</span>
-              </div>
-            )}
-          </div>
-        ))}
-        <div ref={scrollRef} />
-      </div>
+    <div className="h-screen flex flex-col bg-gradient-to-br from-slate-900 to-slate-950 text-white">
+      <ChatHeader username={username} chatId={chatId} />
 
-      <form onSubmit={handleSend} style={{ display: 'flex', gap: '10px' }}>
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Escribe un mensaje..."
-          style={{ flex: 1, padding: '12px', borderRadius: '25px', border: '1px solid #ddd', outline: 'none' }}
+      <ButtonOut />
+
+      <RoomSelector
+        chatId={chatId}
+        roomInput={roomInput}
+        onRoomInputChange={setRoomInput}
+        onJoinRoom={handleJoinRoom}
+      />
+
+      {/* Cuerpo: sidebar + chat */}
+      <div className="flex flex-1 overflow-hidden">
+        <RoomHistory
+          rooms={roomHistory}
+          currentRoom={chatId}
+          onSelectRoom={handleSelectRoom}
+          onRemoveRoom={handleRemoveRoom}
         />
-        <button type="submit" style={{ padding: '10px 25px', borderRadius: '25px', backgroundColor: 'blue', color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}>
-          Enviar
-        </button>
-      </form>
+
+        <div className="flex flex-col flex-1 overflow-hidden">
+          <div className="flex-1 overflow-hidden">
+            <MessageList messages={messages} username={username} />
+          </div>
+
+          <MessageInput
+            value={inputValue}
+            onChange={setInputValue}
+            onSubmit={handleSend}
+            chatId={chatId}
+          />
+        </div>
+      </div>
     </div>
-  );
-};
+  )
+}

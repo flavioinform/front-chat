@@ -31,7 +31,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-150 to-blue-800 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-950 flex items-center justify-center px-4">
       
       <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
 
@@ -53,7 +53,7 @@ const Register = () => {
             {/* Username */}
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Usuario
+                Nombre de  Usuario
               </label>
               <input
                 type="text"
